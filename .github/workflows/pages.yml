@@ -16,22 +16,27 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Verify client files
         run: |
-          echo "Workspace: $GITHUB_WORKSPACE"
-          pwd
-          ls -la "$GITHUB_WORKSPACE"
-          ls -lah "$GITHUB_WORKSPACE/web"
+          ls -lah "${GITHUB_WORKSPACE}/web"
+          test -f "${GITHUB_WORKSPACE}/web/index.html"
 
       - uses: actions/configure-pages@v5
 
-      - uses: actions/upload-pages-artifact@v3
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{ github.workspace }}/web
+          name: github-pages
+          path: ./web
+          retention-days: 1
 
-      - id: deployment
+      - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages
