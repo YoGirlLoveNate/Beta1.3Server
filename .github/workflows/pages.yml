@@ -17,10 +17,21 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify client files
+        run: |
+          echo "Workspace: $GITHUB_WORKSPACE"
+          pwd
+          ls -la "$GITHUB_WORKSPACE"
+          ls -lah "$GITHUB_WORKSPACE/web"
+
       - uses: actions/configure-pages@v5
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: web
+          path: ${{ github.workspace }}/web
+
       - id: deployment
         uses: actions/deploy-pages@v4
